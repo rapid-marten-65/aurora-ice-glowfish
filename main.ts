@@ -1,4 +1,4 @@
-// Aurora Ice — Glowfish of the Frozen Night: a best-fishing-game entry (Node 22,
+// Aurora Ledger — 16 glowfish, night orders, tension reels: a best-fishing-game entry (Node 22,
 // standard library only). The game is this directory's game/ folder: static files
 // a desktop browser plays offline (aurora ice fishing with depth casts, nibble
 // reading, a tension reel, a species journal and an ice shop). This program

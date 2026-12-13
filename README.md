@@ -1,14 +1,21 @@
-# Aurora Ice — Glowfish of the Frozen Night
+# Aurora Ledger — 16 glowfish, night orders, tension reels on a frozen lake
 
 [![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/rapid-marten-65/aurora-ice-glowfish/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/rapid-marten-65/aurora-ice-glowfish/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 
-An original ice-fishing game under the aurora. Drill into three holes — Shallow
-Shelf, Kelp Trench, Aurora Deep — pick a glowing bait, set your cast depth,
-read the nibbles (strike too soon and the fish spooks), then hold and release
-through a tension reel where surges are telegraphed and the red zone snaps
-your line. Twelve original glowfish species fill a journal; sell the night's
+An original ice-fishing game under the aurora, kept like a ledger. Drill into
+three holes — Shallow Shelf, Kelp Trench, Aurora Deep — pick a glowing bait,
+set your cast depth, read the nibbles (strike too soon and the fish spooks),
+then hold and release through a tension reel where surges are telegraphed and
+the red zone snaps your line.
+
+Sixteen original glowfish species fill the journal, from Lantern Minnow to
+the mythic Aurora Crown. Three rotating **night orders** a night (land Rare+
+glowfish, hold 150 coins of fish in the box, chain perfect strikes) pay out
+the moment the completing catch lands. The sky itself turns every 50 seconds —
+Aurora Storm surges rare glow, Glass Calm quickens bites, a Blizzard Veil
+hushes the lake — so when you cast matters as much as where. Sell the night's
 catch in the ice shop and upgrade rod, line, lantern and sled across nights
 toward a 900-coin goal. Keyboard and mouse, synthesized sound, no network.
 
