@@ -22,6 +22,7 @@ export function drawScene(ctx, g) {
   drawWater(ctx, g);
   drawIceShelf(ctx, g);
   drawCamp(ctx, g);
+  drawDeepSilhouette(ctx, g);
   drawSchool(ctx, g);
   drawLineAndLure(ctx, g);
   if (g.fish) drawHookedOrCuriousFish(ctx, g);
@@ -53,6 +54,17 @@ function drawSky(ctx, g) {
     ctx.beginPath(); ctx.arc(mx + dx, my + dy, r, 0, 6.29); ctx.fill();
   });
 
+  // a slow shooting star crosses every ~14 seconds
+  const starPhase = (g.t * 0.07) % 1;
+  if (starPhase < 0.16) {
+    const sx = 240 + (starPhase / 0.16) * 460, sy = 96 + (starPhase / 0.16) * 54;
+    const trail = ctx.createLinearGradient(sx - 110, sy - 42, sx, sy);
+    trail.addColorStop(0, "rgba(220,245,255,0)"); trail.addColorStop(1, "rgba(220,245,255,.9)");
+    ctx.strokeStyle = trail; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(sx - 110, sy - 42); ctx.lineTo(sx, sy); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, 6.29); ctx.fill();
+  }
+
   drawAurora(ctx, g);
 
   // distant ridge + pine silhouettes
@@ -75,9 +87,9 @@ function drawSky(ctx, g) {
 function drawAurora(ctx, g) {
   const level = auroraLevel(g);
   const ribbons = [
-    { y: 44, amp: 30, hue: "64,255,176", a: 0.34 },
-    { y: 78, amp: 40, hue: "64,200,255", a: 0.26 },
-    { y: 26, amp: 22, hue: "196,120,255", a: 0.20 },
+    { y: 44, amp: 30, hue: "64,255,176", a: 0.52 },
+    { y: 78, amp: 40, hue: "64,200,255", a: 0.4 },
+    { y: 26, amp: 22, hue: "196,120,255", a: 0.32 },
   ];
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
@@ -101,7 +113,7 @@ function drawAurora(ctx, g) {
       ctx.fillStyle = grad; ctx.fill();
     }
     // vertical rays
-    ctx.strokeStyle = `rgba(${rib.hue},${0.10 * level})`; ctx.lineWidth = 5;
+    ctx.strokeStyle = `rgba(${rib.hue},${0.17 * level})`; ctx.lineWidth = 5;
     for (let x = 30; x < W; x += 46) {
       const top = rib.y + Math.sin(x * 0.0035 + g.t * 0.22 + ri * 2) * rib.amp;
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + 14, top + 62 + seeded(x + ri) * 30); ctx.stroke();
@@ -273,6 +285,22 @@ function drawCamp(ctx, g) {
   ctx.strokeStyle = "rgba(70,40,18,.7)"; ctx.lineWidth = 2;
   ctx.strokeRect(-46, -44, 40, 28); ctx.strokeRect(-2, -38, 34, 22);
   ctx.restore();
+  // string lights sagging from the tent toward the first hole
+  ctx.strokeStyle = "rgba(20,40,60,.8)"; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(150, VIEW.iceY - 58);
+  ctx.quadraticCurveTo(238, VIEW.iceY - 18, 322, VIEW.iceY - 44); ctx.stroke();
+  const bulbColors = ["#ffd94a", "#5dffb0", "#ff9ad8", "#7fe7ff", "#ffb04a"];
+  for (let i = 0; i <= 8; i++) {
+    const u = i / 8, bx = (1 - u) * (1 - u) * 150 + 2 * (1 - u) * u * 238 + u * u * 322;
+    const by = (1 - u) * (1 - u) * (VIEW.iceY - 58) + 2 * (1 - u) * u * (VIEW.iceY - 18)
+      + u * u * (VIEW.iceY - 44);
+    const glow = ctx.createRadialGradient(bx, by + 5, 1, bx, by + 5, 15);
+    glow.addColorStop(0, bulbColors[i % 5]); glow.addColorStop(1, "rgba(255,220,140,0)");
+    ctx.save(); ctx.globalAlpha = 0.55; ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(bx, by + 5, 15, 0, 6.29); ctx.fill(); ctx.restore();
+    ctx.fillStyle = bulbColors[i % 5];
+    ctx.beginPath(); ctx.arc(bx, by + 5, 3, 0, 6.29); ctx.fill();
+  }
   drawLantern(ctx, 178, VIEW.iceY - 6, g);
   drawLantern(ctx, spotOf(g).x - 74, VIEW.iceY - 2, g);
 }
@@ -386,9 +414,32 @@ function hexA(hex, alpha) {
 }
 export { hexA };
 
+// Something very large cruises the deep background, mostly silhouette:
+// two glowing eyes and a slow tail, a promise of the legendary tier.
+function drawDeepSilhouette(ctx, g) {
+  const x = 1010 + Math.sin(g.t * 0.11) * 46, y = 566 + Math.sin(g.t * 0.23) * 12;
+  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = 0.5;
+  ctx.fillStyle = "#03182c";
+  ctx.beginPath();
+  ctx.moveTo(-190, 0);
+  ctx.quadraticCurveTo(-60, -44, 90, -26);
+  ctx.quadraticCurveTo(190, -12, 205, 2);
+  ctx.quadraticCurveTo(190, 16, 90, 30);
+  ctx.quadraticCurveTo(-60, 46, -190, 0);
+  ctx.fill();
+  const wag = Math.sin(g.t * 1.4) * 14;
+  ctx.beginPath();
+  ctx.moveTo(-178, 0); ctx.quadraticCurveTo(-248, -44 + wag, -262, -58 + wag);
+  ctx.quadraticCurveTo(-232, 0, -262, 58 + wag);
+  ctx.quadraticCurveTo(-248, 44 + wag, -178, 0); ctx.fill();
+  ctx.fillStyle = "rgba(140,255,220,.9)";
+  ctx.beginPath(); ctx.arc(168, -8, 3.4, 0, 6.29); ctx.fill();
+  ctx.restore();
+}
+
 function drawSchool(ctx, g) {
   for (const f of g.school) {
-    ctx.save(); ctx.globalAlpha = 0.5;
+    ctx.save(); ctx.globalAlpha = 0.68;
     drawFishShape(ctx, f.sp, f.x, f.y + Math.sin(g.t * 1.4 + f.phase) * 8,
       f.scale, f.dir, g.t, { phase: f.phase });
     ctx.restore();

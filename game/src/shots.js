@@ -3,10 +3,10 @@
 // the aurora lake mid-wait, the bite, the tension reel, and the shop & log.
 
 import { speciesById } from "./config.js";
-import { depthToY } from "./world.js";
+import { depthToY, makeOrders } from "./world.js";
 
 function seedHistory(g) {
-  g.coins = 214; g.earned = 386; g.day = 2; g.dayLeft = 151; g.combo = 2; g.bestCombo = 3;
+  g.coins = 214; g.earned = 386; g.day = 2; g.orders = makeOrders(2); g.dayLeft = 151; g.combo = 2; g.bestCombo = 3;
   g.upgrades = { rod: 1, line: 1, lantern: 1, sled: 0 };
   g.baits = [11, 5, 2];
   const caught = [
@@ -17,6 +17,7 @@ function seedHistory(g) {
     ["pike", 3.8, 52, 24, "Kelp Trench", false],
     ["koi", 2.6, 118, 18, "Kelp Trench", false],
     ["eel", 2.2, 49, 28, "Aurora Deep", false],
+    ["prism", 1.9, 41, 16, "Kelp Trench", true],
   ];
   g.catches = caught.map(([id, kg, value, depth, spot, sold]) => {
     const sp = speciesById(id);
@@ -25,6 +26,11 @@ function seedHistory(g) {
     g.journal[id] = { count: id === "minnow" ? 4 : id === "perch" ? 3 : 1, bestKg: kg };
     return entry;
   });
+  // night 2 orders mid-progress: one banked, two within reach
+  g.ordersDone = 3;
+  g.orders[0].progress = 1;                       // Catch 2 at Aurora Deep
+  g.orders[1].progress = 150; g.orders[1].done = true; // box order, paid
+  g.orders[2].progress = 1;                       // Land 2 Rare+ glowfish
 }
 
 function stageFish(g, id, kg, x, y) {
@@ -42,7 +48,7 @@ export function applyShot(g, name) {
     g.spot = 1; g.bait = 2; g.phase = "waiting";
     g.lureTarget = 22; g.lureDepth = 22; g.biteIn = 3.4; g.nibbleLeft = 2;
     stageFish(g, "koi", 3.1, 716, depthToY(22) + 26);
-    g.message = "Waiting at 22 m — a Moon Koi circles the Moonmoth… watch for nibbles.";
+    g.message = "Waiting at 22 m — Moon Koi circles the Moonmoth. One Rare+ from +80c!";
   } else if (name === "bite") {
     // The take at Aurora Deep: Glass Pike on the bait, strike window open.
     g.spot = 2; g.bait = 1; g.phase = "bite";

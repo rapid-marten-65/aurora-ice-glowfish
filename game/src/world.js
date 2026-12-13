@@ -1,7 +1,7 @@
 // Aurora Ice — game state and mechanics: casting, reading the bite, the
 // tension reel, species rolls, the catch log, shop economy and the night timer.
 
-import { SPOTS, BAITS, SPECIES, UPGRADES, DAY_SECONDS, GOAL_COINS, speciesById } from "./config.js";
+import { SPOTS, BAITS, SPECIES, UPGRADES, ORDER_POOL, SKY_EVENTS, DAY_SECONDS, GOAL_COINS, speciesById } from "./config.js";
 import { sfx } from "./audio.js";
 
 export function makeRng(seed) {
@@ -26,6 +26,7 @@ export function newGame(seed = 1) {
     fish: null, nibbleLeft: 0, nibbleT: 0, biteWindow: 0, strikeGrade: "",
     tension: 0, progress: 0, stamina: 1, surgeT: 0, surgeWarn: 0, surgeDir: 1,
     redT: 0, slackT: 0, reelTickT: 0, lastCatch: null, toast: "", toastT: 0,
+    orders: makeOrders(1), ordersDone: 0,
     panel: null, // null | "shop" | "log"
     paused: false, hint: 0, creakT: 6, school: makeSchool(rng), bubbles: [], ripples: [],
     message: "Pick a hole and bait, then HOLD Space to set your depth.",
@@ -38,13 +39,51 @@ function makeSchool(rng) {
     const sp = SPECIES[Math.floor(rng() * 6)];
     school.push({
       sp, x: rng() * 1280, y: 320 + rng() * 340, dir: rng() < 0.5 ? -1 : 1,
-      speed: 12 + rng() * 26, phase: rng() * 6.28, scale: 0.35 + rng() * 0.5,
+      speed: 12 + rng() * 26, phase: rng() * 6.28, scale: 0.45 + rng() * 0.55,
     });
   }
   return school;
 }
 
 export function spotOf(g) { return SPOTS[g.spot]; }
+
+// Three of the eight contracts, rotating so consecutive nights differ.
+export function makeOrders(day) {
+  const start = ((day - 1) * 3) % ORDER_POOL.length;
+  return [0, 3, 5].map((off) => ({
+    ...ORDER_POOL[(start + off) % ORDER_POOL.length],
+    progress: 0, done: false, speciesSeen: [],
+  }));
+}
+
+export function skyEvent(g) {
+  return SKY_EVENTS[Math.floor((g.t + (g.day - 1) * 17) / 50) % SKY_EVENTS.length];
+}
+
+// Pay out any night order this catch completes; returns coins paid.
+function updateOrders(g, entry) {
+  let paid = 0;
+  for (const order of g.orders) {
+    if (order.done) continue;
+    if (order.kind === "rare" && ["Rare", "Legendary", "Mythic"].includes(entry.rarity)) order.progress++;
+    else if (order.kind === "heavy" && entry.kg > 3) order.progress++;
+    else if (order.kind === "perfect" && entry.perfect) order.progress++;
+    else if (order.kind === "deep" && entry.spot === "Aurora Deep") order.progress++;
+    else if (order.kind === "kelp" && entry.spot === "Kelp Trench") order.progress++;
+    else if (order.kind === "species") {
+      if (!order.speciesSeen.includes(entry.id)) order.speciesSeen.push(entry.id);
+      order.progress = order.speciesSeen.length;
+    } else if (order.kind === "combo") order.progress = Math.max(order.progress, g.combo);
+    else if (order.kind === "box") order.progress = Math.min(order.target, unsoldValue(g));
+    if (order.progress >= order.target) {
+      order.done = true; order.progress = order.target;
+      g.coins += order.reward; g.earned += order.reward; g.ordersDone++;
+      paid += order.reward;
+    }
+  }
+  if (paid > 0) { toast(g, `Night order complete! +${paid} coins`); sfx.coin(); }
+  return paid;
+}
 export function auroraLevel(g) { return 0.55 + 0.45 * Math.sin(g.t * 0.05 + 1.2); } // slow sky cycle
 export function greenZone(g) { const w = 17 + g.upgrades.rod * 4; return [52 - w, 52 + w]; }
 export function redLimit(g) { return 1.1 + g.upgrades.line * 0.8; }
@@ -118,7 +157,7 @@ function rollSpecies(g) {
   const depth = g.lureTarget;
   const pool = SPECIES.filter((s) => depth >= s.depth[0] - 4 && depth <= s.depth[1] + 4);
   const list = pool.length ? pool : SPECIES.slice(0, 3);
-  const rareBoost = spot.rare * bait.rare * (1 + g.upgrades.lantern * 0.35) * (0.7 + auroraLevel(g) * 0.7);
+  const rareBoost = spot.rare * bait.rare * (1 + g.upgrades.lantern * 0.35) * (0.7 + auroraLevel(g) * 0.7) * skyEvent(g).rare;
   const weights = list.map((s) => {
     const base = { Common: 100, Uncommon: 42, Rare: 15, Legendary: 4.5, Mythic: 2.2 }[s.rarity];
     const depthFit = depth >= s.depth[0] && depth <= s.depth[1] ? 1.5 : 0.55;
@@ -140,7 +179,7 @@ function summonFish(g) {
   };
   g.nibbleLeft = sp.nibbles;
   const spot = spotOf(g), bait = BAITS[g.bait];
-  g.biteIn = (2.2 + g.rng() * 4.5) / (spot.biteRate * bait.biteRate);
+  g.biteIn = (2.2 + g.rng() * 4.5) / (spot.biteRate * bait.biteRate * skyEvent(g).bite);
 }
 
 export function depthToY(depth) { return 268 + Math.min(52, depth) * 8.1; }
@@ -169,7 +208,9 @@ function landFish(g) {
     value: f.value + bonus, bonus, depth: Math.round(g.lureTarget), spot: spotOf(g).name,
     day: g.day, perfect, sold: false,
   };
+  entry.newSpecies = !g.journal[f.sp.id];
   g.catches.push(entry);
+  entry.orderReward = updateOrders(g, entry);
   const j = g.journal[f.sp.id] || { count: 0, bestKg: 0 };
   j.count++; j.bestKg = Math.max(j.bestKg, entry.kg); g.journal[f.sp.id] = j;
   g.lastCatch = entry; g.fish = null; g.phase = "caught"; g.tension = 0;
@@ -306,6 +347,7 @@ function endDay(g) {
 
 export function nextDay(g) {
   g.day++; g.dayLeft = DAY_SECONDS + g.upgrades.sled * 45;
+  g.orders = makeOrders(g.day);
   g.phase = "idle"; g.panel = null; g.combo = 0;
   g.baits = g.baits.map((n, i) => n + Math.ceil(BAITS[i].count / 2));
   g.message = `Night ${g.day} under the aurora. Fresh bait in the box — hold Space to cast.`;
