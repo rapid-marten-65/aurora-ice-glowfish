@@ -1,10 +1,10 @@
-# Aurora Ledger — 16 glowfish, night orders, tension reels on a frozen lake
+# Aurora Crown — ice-fish 16 glowfish, chase the mythic crown, tension-reel on a frozen lake
 
 [![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/rapid-marten-65/aurora-ice-glowfish/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/rapid-marten-65/aurora-ice-glowfish/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 
-An original ice-fishing game under the aurora, kept like a ledger. Drill into
+An original ice-fishing game under a living aurora, hunted for one mythic fish: the Aurora Crown. Drill into
 three holes — Shallow Shelf, Kelp Trench, Aurora Deep — pick a glowing bait,
 set your cast depth, read the nibbles (strike too soon and the fish spooks),
 then hold and release through a tension reel where surges are telegraphed and
@@ -15,7 +15,7 @@ the mythic Aurora Crown. Three rotating **night orders** a night (land Rare+
 glowfish, hold 150 coins of fish in the box, chain perfect strikes) pay out
 the moment the completing catch lands. The sky itself turns every 50 seconds —
 Aurora Storm surges rare glow, Glass Calm quickens bites, a Blizzard Veil
-hushes the lake — so when you cast matters as much as where. Sell the night's
+hushes the lake — so when you cast matters as much as where. Perfect strikes and rare catches charge the **Crown Watch** meter; at 100% a 20-second **Crown Surge** more than doubles rare+ odds, mythic included — time your deepest cast to the surge. Sell the night's
 catch in the ice shop and upgrade rod, line, lantern and sled across nights
 toward a 900-coin goal. Keyboard and mouse, synthesized sound, no network.
 
