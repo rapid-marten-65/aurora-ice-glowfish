@@ -1,7 +1,7 @@
-// Aurora Crown — 16 glowfish, night orders, Crown Watch surges, tension reels: a best-fishing-game entry (Node 22,
+// Aurora Crown — 16 glowfish, Echo Sonar pings, night orders, Crown Watch surges, release-for-Crown, tension reels: a best-fishing-game entry (Node 22,
 // standard library only). The game is this directory's game/ folder: static files
-// a desktop browser plays offline (aurora ice fishing with depth casts, nibble
-// reading, a tension reel, a species journal and an ice shop). This program
+// a desktop browser plays offline (aurora ice fishing with sonar depth reads,
+// depth casts, nibble reading, a tension reel, a species journal and an ice shop). This program
 // hands it in: it copies game/ and screenshots/ to /output and writes
 // /output/dossier.json with the vendored make.fun library.
 //

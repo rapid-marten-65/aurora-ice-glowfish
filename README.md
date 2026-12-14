@@ -1,4 +1,4 @@
-# Aurora Crown — ice-fish 16 glowfish, chase the mythic crown, tension-reel on a frozen lake
+# Aurora Crown — sonar-ping 16 glowfish, chase the mythic crown, tension-reel on a frozen lake
 
 [![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/rapid-marten-65/aurora-ice-glowfish/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
@@ -8,7 +8,12 @@ An original ice-fishing game under a living aurora, hunted for one mythic fish: 
 three holes — Shallow Shelf, Kelp Trench, Aurora Deep — pick a glowing bait,
 set your cast depth, read the nibbles (strike too soon and the fish spooks),
 then hold and release through a tension reel where surges are telegraphed and
-the red zone snaps your line.
+the red zone snaps your line. An **Echo Sonar** ping (F, 12-second cooldown)
+reads through the ice — before a cast it echoes which depth band glows Rare+
+at your hole, and while you wait it names the rarity circling your lure, so
+depth and bait are a read, not a guess. Landing a fish is its own decision:
+keep it for coins, or **release it for Crown** (R) and feed the aurora —
+Rare+ releases charge Crown Watch far faster than keeping.
 
 Sixteen original glowfish species fill the journal, from Lantern Minnow to
 the mythic Aurora Crown. Three rotating **night orders** a night (land Rare+
@@ -26,9 +31,9 @@ python3 -m http.server 8080 --directory game
 # open http://localhost:8080
 ```
 
-Controls: A/D choose hole · 1/2/3 bait · hold/release SPACE (or mouse) to cast,
-tap to strike, hold/release to reel · W/S jig and work depth · B shop & log ·
-P pause · M mute.
+Controls: A/D choose hole · 1/2/3 bait · F Echo Sonar ping · hold/release
+SPACE (or mouse) to cast, tap to strike, hold/release to reel · W/S jig and
+work depth · R release a catch for Crown · B shop & log · P pause · M mute.
 
 ---
 
