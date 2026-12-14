@@ -26,7 +26,7 @@ export function newGame(seed = 1) {
     fish: null, nibbleLeft: 0, nibbleT: 0, biteWindow: 0, strikeGrade: "",
     tension: 0, progress: 0, stamina: 1, surgeT: 0, surgeWarn: 0, surgeDir: 1,
     redT: 0, slackT: 0, reelTickT: 0, lastCatch: null, toast: "", toastT: 0,
-    orders: makeOrders(1), ordersDone: 0,
+    orders: makeOrders(1), ordersDone: 0, crown: 0, crownSurgeT: 0,
     panel: null, // null | "shop" | "log"
     paused: false, hint: 0, creakT: 6, school: makeSchool(rng), bubbles: [], ripples: [],
     message: "Pick a hole and bait, then HOLD Space to set your depth.",
@@ -157,7 +157,8 @@ function rollSpecies(g) {
   const depth = g.lureTarget;
   const pool = SPECIES.filter((s) => depth >= s.depth[0] - 4 && depth <= s.depth[1] + 4);
   const list = pool.length ? pool : SPECIES.slice(0, 3);
-  const rareBoost = spot.rare * bait.rare * (1 + g.upgrades.lantern * 0.35) * (0.7 + auroraLevel(g) * 0.7) * skyEvent(g).rare;
+  const rareBoost = spot.rare * bait.rare * (1 + g.upgrades.lantern * 0.35) * (0.7 + auroraLevel(g) * 0.7) * skyEvent(g).rare
+    * (1 + (g.crown || 0) / 250) * ((g.crownSurgeT || 0) > 0 ? 2.2 : 1); // Crown Watch / Crown Surge
   const weights = list.map((s) => {
     const base = { Common: 100, Uncommon: 42, Rare: 15, Legendary: 4.5, Mythic: 2.2 }[s.rarity];
     const depthFit = depth >= s.depth[0] && depth <= s.depth[1] ? 1.5 : 0.55;
@@ -213,6 +214,15 @@ function landFish(g) {
   entry.orderReward = updateOrders(g, entry);
   const j = g.journal[f.sp.id] || { count: 0, bestKg: 0 };
   j.count++; j.bestKg = Math.max(j.bestKg, entry.kg); g.journal[f.sp.id] = j;
+  // Crown Watch: perfect strikes and rare+ catches charge the aurora;
+  // a full meter fires a 20 s Crown Surge (rare+ odds x2.2, mythic included).
+  const crownGain = (perfect ? 18 : 5) + ({ Common: 0, Uncommon: 4, Rare: 10, Legendary: 18, Mythic: 30 }[entry.rarity] || 0);
+  g.crown = Math.min(100, (g.crown || 0) + crownGain);
+  entry.crownGain = crownGain;
+  if (g.crown >= 100 && !(g.crownSurgeT > 0)) {
+    g.crown = 0; g.crownSurgeT = 20;
+    toast(g, "CROWN SURGE! Rare+ odds x2.2 for 20 seconds");
+  }
   g.lastCatch = entry; g.fish = null; g.phase = "caught"; g.tension = 0;
   g.message = `${entry.name} — ${entry.kg.toFixed(2)} kg, worth ${entry.value} coins.`;
   sfx.catchJingle(f.sp.rarity !== "Common" && f.sp.rarity !== "Uncommon");
@@ -228,6 +238,7 @@ function loseFish(g, why) {
 export function update(g, dt, input) {
   g.t += dt;
   if (g.toastT > 0) g.toastT -= dt;
+  if (g.crownSurgeT > 0) g.crownSurgeT = Math.max(0, g.crownSurgeT - dt);
   g.jig = Math.max(0, g.jig - dt * 2.4);
   g.creakT -= dt; if (g.creakT <= 0) { g.creakT = 5 + g.rng() * 7; sfx.creak(); }
 

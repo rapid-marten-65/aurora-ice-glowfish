@@ -6,6 +6,7 @@ import { speciesById } from "./config.js";
 import { depthToY, makeOrders } from "./world.js";
 
 function seedHistory(g) {
+  g.crown = 68; g.crownSurgeT = 0;
   g.coins = 214; g.earned = 386; g.day = 2; g.orders = makeOrders(2); g.dayLeft = 151; g.combo = 2; g.bestCombo = 3;
   g.upgrades = { rod: 1, line: 1, lantern: 1, sled: 0 };
   g.baits = [11, 5, 2];
@@ -48,7 +49,7 @@ export function applyShot(g, name) {
     g.spot = 1; g.bait = 2; g.phase = "waiting";
     g.lureTarget = 22; g.lureDepth = 22; g.biteIn = 3.4; g.nibbleLeft = 2;
     stageFish(g, "koi", 3.1, 716, depthToY(22) + 26);
-    g.message = "Waiting at 22 m — Moon Koi circles the Moonmoth. One Rare+ from +80c!";
+    g.message = "Waiting at 22 m — Moon Koi circles. Crown Watch 68%: one perfect strike nears the Surge!";
   } else if (name === "bite") {
     // The take at Aurora Deep: Glass Pike on the bait, strike window open.
     g.spot = 2; g.bait = 1; g.phase = "bite";
@@ -65,8 +66,8 @@ export function applyShot(g, name) {
     f.dir = -1;
     g.tension = 64; g.progress = 0.46; g.stamina = 0.54;
     g.surgeT = 0.4; g.surgeWarn = 0.4; g.surgeDir = 1;
-    g.strikeGrade = "PERFECT STRIKE";
-    g.message = "PERFECT STRIKE! Hold to reel — keep tension in the green.";
+    g.strikeGrade = "PERFECT STRIKE"; g.crown = 0; g.crownSurgeT = 14;
+    g.message = "CROWN SURGE! Perfect strike fired it — land the Serpent, mythic odds x2.2!";
   } else if (name === "shop") {
     g.spot = 1; g.bait = 0; g.phase = "idle"; g.panel = "shop";
     g.message = "Sell the box, restock bait, upgrade the gear.";

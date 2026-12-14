@@ -19,7 +19,7 @@ function text(ctx, str, x, y, size, color = "#e6f6ff", weight = 700, align = "le
 export function drawUI(ctx, g) {
   drawTopBar(ctx, g);
   drawBottomBar(ctx, g);
-  if (!g.panel && g.phase !== "summary") drawOrderTracker(ctx, g);
+  if (!g.panel && g.phase !== "summary") { drawOrderTracker(ctx, g); drawCrownWatch(ctx, g); }
   if (g.phase === "charging") drawChargeMeter(ctx, g);
   if (g.phase === "reeling") drawTensionMeter(ctx, g);
   if (g.phase === "bite") drawBiteBanner(ctx, g);
@@ -42,8 +42,8 @@ export function drawUI(ctx, g) {
 
 function drawTopBar(ctx, g) {
   panel(ctx, 16, 14, 1248, 62);
-  text(ctx, "AURORA LEDGER", 36, 42, 25, "#b8ffe9", 900);
-  text(ctx, "16 glowfish \u00b7 night orders \u00b7 frozen lake", 36, 64, 13, "#8fc8e4", 600);
+  text(ctx, "AURORA CROWN", 36, 42, 25, "#b8ffe9", 900);
+  text(ctx, "16 glowfish \u00b7 one mythic crown", 36, 64, 13, "#8fc8e4", 600);
 
   const stats = [
     ["NIGHT", `${g.day}`, "#e6f6ff"],
@@ -122,6 +122,23 @@ function drawOrderTracker(ctx, g) {
     text(ctx, order.done ? `+${order.reward}c` : `${Math.min(order.progress, order.target)}/${order.target} \u00b7 ${order.reward}c`,
       x + w - 14, oy, 12, order.done ? "#5dffb0" : "#ffe9a8", 800, "right");
   });
+}
+
+
+// Crown Watch: perfect strikes and rare catches feed the aurora; at 100%
+// a 20-second Crown Surge more than doubles rare+ odds, mythic included.
+function drawCrownWatch(ctx, g) {
+  const x = 16, y = 190, w = 284, h = 40, surge = (g.crownSurgeT || 0) > 0;
+  panel(ctx, x, y, w, h, surge ? "rgba(64,44,8,.92)" : "rgba(5,26,44,.78)");
+  if (surge) { ctx.strokeStyle = "#ffd94a"; ctx.lineWidth = 2.2; rr(ctx, x, y, w, h, 14); ctx.stroke(); }
+  text(ctx, surge ? "\u265b CROWN SURGE!" : "\u265b CROWN WATCH", x + 14, y + 17, 13, "#ffd94a", 900);
+  text(ctx, surge ? `rare+ odds \u00d72.2 \u00b7 ${Math.ceil(g.crownSurgeT)}s` : `${Math.round(g.crown || 0)}% \u00b7 perfect = charge`,
+    x + w - 14, y + 17, 12, surge ? "#ffe9a8" : "#a8ecff", 800, "right");
+  ctx.fillStyle = "rgba(120,190,230,.25)"; rr(ctx, x + 14, y + 25, w - 28, 8, 4); ctx.fill();
+  const grad = ctx.createLinearGradient(x + 14, 0, x + w - 14, 0);
+  grad.addColorStop(0, "#5dffb0"); grad.addColorStop(0.65, "#ffd94a"); grad.addColorStop(1, "#ff9ad8");
+  ctx.fillStyle = grad;
+  rr(ctx, x + 14, y + 25, (w - 28) * (surge ? Math.min(1, g.crownSurgeT / 20) : Math.min(1, (g.crown || 0) / 100)), 8, 4); ctx.fill();
 }
 
 function drawChargeMeter(ctx, g) {
