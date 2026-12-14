@@ -64,6 +64,7 @@ export const sfx = {
   coin() { tone(1568, 0.12, "square", 0.035); tone(2093, 0.22, "square", 0.035, null, 0.07); },
   buy() { tone(784, 0.14, "triangle", 0.07); tone(1175, 0.24, "triangle", 0.07, null, 0.09); },
   deny() { tone(220, 0.18, "square", 0.04, 185); },
+  ping() { tone(1180, 0.5, "sine", 0.06, 590); tone(1760, 0.35, "sine", 0.03, 880, 0.12); },
   creak() { tone(90 + Math.random() * 60, 0.5, "sine", 0.018, 60); },
   fanfare() { [392, 523, 659, 784, 1046].forEach((f, i) => tone(f, 0.5, "triangle", 0.08, null, i * 0.13)); },
 };

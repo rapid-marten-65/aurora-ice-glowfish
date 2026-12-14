@@ -104,7 +104,7 @@ function drawBottomBar(ctx, g) {
   const event = skyEvent(g);
   text(ctx, `\u2726 ${event.name} \u00b7 rare \u00d7${event.rare}`,
     24, 615, 14.5, event.color, 900);
-  text(ctx, "W/S jig · P pause", 1256, 615, 13, "#7fb6d4", 600, "right");
+  text(ctx, "F sonar · W/S jig · P pause", 1256, 615, 13, "#7fb6d4", 600, "right");
 }
 
 function drawOrderTracker(ctx, g) {
@@ -212,7 +212,7 @@ function drawCatchCard(ctx, g) {
     RARITY_COLOR[c.rarity], 800, "center");
   text(ctx, `worth ${fmtCoins(c.value)} coins${c.bonus ? ` (+${c.bonus} perfect)` : ""}${c.orderReward ? ` \u00b7 order +${c.orderReward}c` : ""} \u00b7 box ${fmtCoins(unsoldValue(g))}c`,
     640, y + 282, 15, "#ffe9a8", 700, "center");
-  text(ctx, "SPACE to cast again · B to sell & upgrade", 640, y + h + 30, 15, "#a8d8f0", 700, "center");
+  text(ctx, "SPACE keep & cast again · R release for Crown · B sell & upgrade", 640, y + h + 30, 15, "#a8d8f0", 700, "center");
 }
 
 function drawSummary(ctx, g) {

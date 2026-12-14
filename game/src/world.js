@@ -27,6 +27,7 @@ export function newGame(seed = 1) {
     tension: 0, progress: 0, stamina: 1, surgeT: 0, surgeWarn: 0, surgeDir: 1,
     redT: 0, slackT: 0, reelTickT: 0, lastCatch: null, toast: "", toastT: 0,
     orders: makeOrders(1), ordersDone: 0, crown: 0, crownSurgeT: 0,
+    sonarT: 0, sonarCd: 0, sonarHint: "", released: 0,
     panel: null, // null | "shop" | "log"
     paused: false, hint: 0, creakT: 6, school: makeSchool(rng), bubbles: [], ripples: [],
     message: "Pick a hole and bait, then HOLD Space to set your depth.",
@@ -145,6 +146,46 @@ export function jigLure(g) {
   sfx.nibble();
 }
 
+// Echo Sonar (F): a 12 s-cooldown ping through the ice. Before a cast it
+// reads which depth band glows Rare+ at this hole; while waiting it names
+// the rarity circling your lure, so depth and bait become a read, not a guess.
+export function pingSonar(g) {
+  if (g.panel || g.paused || g.phase === "summary" || g.phase === "reeling") return;
+  if (g.sonarCd > 0) { toast(g, `Sonar recharging — ${Math.ceil(g.sonarCd)}s`); sfx.deny(); return; }
+  g.sonarT = 2.6; g.sonarCd = 12; sfx.ping();
+  if (g.fish && ["waiting", "nibble", "bite"].includes(g.phase)) {
+    const d = Math.round(g.lureTarget);
+    g.sonarHint = `${g.fish.sp.rarity} glow · ${Math.max(2, d - 2)}-${d + 2} m`;
+  } else {
+    const spot = spotOf(g);
+    const rare = SPECIES.filter((s) => ["Rare", "Legendary", "Mythic"].includes(s.rarity)
+      && s.depth[1] >= spot.depth[0] && s.depth[0] <= spot.depth[1]);
+    const best = rare[rare.length - 1];
+    const lo = Math.max(spot.depth[0], best.depth[0]), hi = Math.min(spot.depth[1], best.depth[1]);
+    g.sonarHint = `Rare+ glow echoes at ${lo}-${hi} m`;
+  }
+  g.message = `SONAR \u25b8 ${g.sonarHint} at ${spotOf(g).name}.`;
+}
+
+// Release-for-Crown (R on the catch card): give up the fish's coins to feed
+// the aurora — Rare+ releases charge Crown Watch far faster than keeping.
+export function releaseCatch(g) {
+  if (g.phase !== "caught" || !g.lastCatch) return;
+  const c = g.lastCatch;
+  const gain = ({ Common: 4, Uncommon: 8, Rare: 16, Legendary: 26, Mythic: 40 }[c.rarity] || 4);
+  g.catches = g.catches.filter((e) => e !== c);
+  g.released++;
+  g.crown = Math.min(100, (g.crown || 0) + gain);
+  if (g.crown >= 100 && !(g.crownSurgeT > 0)) {
+    g.crown = 0; g.crownSurgeT = 20;
+    toast(g, "CROWN SURGE! Rare+ odds x2.2 for 20 seconds");
+  } else toast(g, `Released the ${c.name} — Crown Watch +${gain}%`);
+  g.lastCatch = null; g.phase = "idle";
+  g.message = `The ${c.name} slips back under the ice. Crown Watch ${Math.round(g.crown)}% — cast again!`;
+  sfx.plip();
+  g.ripples.push({ x: spotOf(g).x, r: 8, a: 1 });
+}
+
 export function nudgeDepth(g, delta) {
   if (g.phase !== "waiting" && g.phase !== "nibble") return;
   const spot = spotOf(g);
@@ -239,6 +280,8 @@ export function update(g, dt, input) {
   g.t += dt;
   if (g.toastT > 0) g.toastT -= dt;
   if (g.crownSurgeT > 0) g.crownSurgeT = Math.max(0, g.crownSurgeT - dt);
+  if (g.sonarT > 0) g.sonarT = Math.max(0, g.sonarT - dt);
+  if (g.sonarCd > 0) g.sonarCd = Math.max(0, g.sonarCd - dt);
   g.jig = Math.max(0, g.jig - dt * 2.4);
   g.creakT -= dt; if (g.creakT <= 0) { g.creakT = 5 + g.rng() * 7; sfx.creak(); }
 

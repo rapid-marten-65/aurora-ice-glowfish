@@ -509,6 +509,24 @@ function drawLineAndLure(ctx, g) {
     ctx.font = "700 13px Trebuchet MS"; ctx.textAlign = "left";
     ctx.fillStyle = "rgba(4,24,42,.72)"; rr(ctx, lure.x + 16, lure.y - 12, 58, 22, 6); ctx.fill();
     ctx.fillStyle = "#c8f2ff"; ctx.fillText(`${g.lureDepth.toFixed(0)} m`, lure.x + 24, lure.y + 4);
+    if (g.sonarT > 0) {
+      // Echo Sonar: expanding rings off the lure + the rarity/depth read
+      for (let i = 0; i < 3; i++) {
+        const r = 26 + ((2.6 - g.sonarT) * 130 + i * 52) % 156;
+        ctx.strokeStyle = "rgba(94,234,212,.85)"; ctx.lineWidth = 2.4;
+        ctx.globalAlpha = Math.max(0, 0.9 - r / 180) * Math.min(1, g.sonarT);
+        ctx.beginPath(); ctx.ellipse(lure.x, lure.y, r, r * 0.62, 0, 0, 6.29); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      if (g.sonarHint) {
+        ctx.font = "800 14px Trebuchet MS"; ctx.textAlign = "left";
+        const label = `SONAR \u25b8 ${g.sonarHint}`;
+        const w = ctx.measureText(label).width + 22;
+        ctx.fillStyle = "rgba(4,36,44,.88)"; rr(ctx, lure.x - w - 18, lure.y + 22, w, 26, 7); ctx.fill();
+        ctx.strokeStyle = "rgba(94,234,212,.8)"; ctx.lineWidth = 1.4; rr(ctx, lure.x - w - 18, lure.y + 22, w, 26, 7); ctx.stroke();
+        ctx.fillStyle = "#a7f3ea"; ctx.fillText(label, lure.x - w - 7, lure.y + 40);
+      }
+    }
   }
 }
 

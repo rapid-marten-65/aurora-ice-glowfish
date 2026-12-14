@@ -49,7 +49,8 @@ export function applyShot(g, name) {
     g.spot = 1; g.bait = 2; g.phase = "waiting";
     g.lureTarget = 22; g.lureDepth = 22; g.biteIn = 3.4; g.nibbleLeft = 2;
     stageFish(g, "koi", 3.1, 716, depthToY(22) + 26);
-    g.message = "Waiting at 22 m — Moon Koi circles. Crown Watch 68%: one perfect strike nears the Surge!";
+    g.sonarT = 1.9; g.sonarCd = 9; g.sonarHint = "Rare glow \u00b7 20-24 m";
+    g.message = "SONAR \u25b8 Rare glow at 20-24 m — Moon Koi circles the lure. Crown Watch 68%!";
   } else if (name === "bite") {
     // The take at Aurora Deep: Glass Pike on the bait, strike window open.
     g.spot = 2; g.bait = 1; g.phase = "bite";

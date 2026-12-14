@@ -3,7 +3,7 @@
 // release through the tension reel. B opens the shop & catch log.
 
 import { newGame, update, pressAction, releaseAction, moveSpot, setSpot, setBait,
-  jigLure, nudgeDepth, sellAll, buyBait, buyUpgrade, nextDay } from "./world.js";
+  jigLure, nudgeDepth, sellAll, buyBait, buyUpgrade, nextDay, pingSonar, releaseCatch } from "./world.js";
 import { drawScene } from "./render.js";
 import { drawUI, SPOT_CARD, BAIT_CARD, SHOP_BTN, panelButtons } from "./ui.js";
 import { applyShot } from "./shots.js";
@@ -59,6 +59,8 @@ window.addEventListener("keydown", (e) => {
     case "KeyW": case "ArrowUp": e.preventDefault(); nudgeDepth(game, -2); jigLure(game); break;
     case "KeyS": case "ArrowDown": e.preventDefault(); nudgeDepth(game, 2); jigLure(game); break;
     case "KeyB": case "KeyL": togglePanel(); break;
+    case "KeyF": pingSonar(game); break;
+    case "KeyR": releaseCatch(game); break;
     case "KeyP": game.paused = !game.paused; break;
     case "KeyM":
       setMuted(!isMuted());
